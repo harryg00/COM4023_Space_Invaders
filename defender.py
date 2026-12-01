@@ -3,12 +3,14 @@ import os
 from bullet import Bullet
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
-P_score = 0
+
 
 class Defender:
     global P_score
+
     def __init__(self, dis_x, dis_y, speed, Lives):
         self.lives = Lives
+        self.score = 0
         self.speed = speed
         img = pygame.image.load(ASSETS + "/images/defender.png").convert_alpha()
         self.image = pygame.transform.scale(img, (100, 60))
@@ -37,19 +39,23 @@ class Defender:
             Bullet(-1, self.rect.centerx, self.rect.top)
 
     def hit(self):
-        self.lives -= 1
-        
-        if self.lives == 0:
-            #game oevr
+        self.removeLife()
+
+        if self.getLives() <= 0:
+            # game oevr
             pass
-        
-        #reset player to centre
+
+        # reset player to centre
         self.rect.center = (self.Dis_x // 2, self.Dis_y - 10)
-        
-    def getlives(self):
-        lives = self.lives
-        return lives
-    
-    def addscore(self, score):
-        global P_score
-        P_score += score
+
+    def getLives(self):
+        return self.lives
+
+    def removeLife(self):
+        self.lives -= 1
+
+    def addScore(self, score):
+        self.score += score
+
+    def getScore(self):
+        return self.score

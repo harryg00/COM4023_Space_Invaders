@@ -80,7 +80,7 @@ while running:
     bullet.Bullet.updateAll(screen)
     for b in barrier.Barrier.barriers:
         b.update(screen)
-    stats.update(screen)
+    stats.update(screen, defender)
 
     # game over
     if game_over_text:

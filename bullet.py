@@ -3,11 +3,13 @@ import math
 import barrier
 import invader
 import os
+import time
 
 BULLET_COLOR = (255, 255, 0)
 SPEED = 6
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 SHOOT_VOLUME = 0.30
+TIME_DELAY = 0.4
 
 SHOOT_SOUND = pygame.mixer.Sound(ASSETS + "/sounds/shoot.wav")
 INVADER_DEATH_SOUND = pygame.mixer.Sound(ASSETS + "/sounds/invaderDeath.wav")
@@ -61,13 +63,14 @@ class Bullet:
                         Bullet.bullets.remove(bullet)
                         invader.Invader.invaders.remove(i)
                         INVADER_DEATH_SOUND.play()
-                        cls.defender.addscore(10)
+                        cls.defender.addScore(10)
                         break
             else:
                 if bullet.rect.colliderect(cls.defender.rect):
                     Bullet.bullets.remove(bullet)
                     PLAYER_DEATH_SOUND.play()
                     cls.defender.hit()
+                    time.sleep(TIME_DELAY)
                     break
 
             pygame.draw.rect(screen, BULLET_COLOR, bullet.rect)
