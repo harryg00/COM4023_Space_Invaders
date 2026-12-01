@@ -10,6 +10,7 @@ from defender import Defender
 from invader import Invader
 import bullet
 import barrier
+import stats
 
 # ---Defanitions---------------------------------------------------------------------
 # changable
@@ -79,6 +80,7 @@ while running:
     bullet.Bullet.updateAll(screen)
     for b in barrier.Barrier.barriers:
         b.update(screen)
+    stats.update(screen)
 
     # game over
     if game_over_text:

@@ -5,7 +5,7 @@ import invader
 import os
 
 BULLET_COLOR = (255, 255, 0)
-SPEED = 5
+SPEED = 6
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 SHOOT_VOLUME = 0.30
 
@@ -61,11 +61,13 @@ class Bullet:
                         Bullet.bullets.remove(bullet)
                         invader.Invader.invaders.remove(i)
                         INVADER_DEATH_SOUND.play()
+                        cls.defender.addscore(10)
                         break
             else:
                 if bullet.rect.colliderect(cls.defender.rect):
                     Bullet.bullets.remove(bullet)
                     PLAYER_DEATH_SOUND.play()
+                    cls.defender.hit()
                     break
 
             pygame.draw.rect(screen, BULLET_COLOR, bullet.rect)
