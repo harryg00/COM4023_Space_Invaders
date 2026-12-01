@@ -33,5 +33,5 @@ def update(screen, defender):
     # lives updates
     livestxt = "Lives: " + str(defender.getLives())
     # lives
-    write(livestxt, green, 600, 40, screen)
+    write(livestxt, green, 780, 40, screen)
     # write(livestxt, green, white, 700, 100, screen )q
