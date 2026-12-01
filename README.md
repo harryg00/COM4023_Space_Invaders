@@ -68,8 +68,8 @@ The test suite also runs in GitHub Actions on pushes and pull requests.
 ### `Bullet`
 
 - `__init__()`
-- `has_defender_bullet()` — [**Class Method**](#class-method)
-- `play_shoot_sound()`
+- `hasDefenderBullet()` — [**Class Method**](#class-method)
+- `playShootSound()`
 - `updateAll()` — [**Class Method**](#class-method)
 
 ### `Defender`
@@ -82,11 +82,11 @@ The test suite also runs in GitHub Actions on pushes and pull requests.
 ### `Invader`
 
 - `__init__()`
-- `current_speed()` — [**Class Method**](#class-method)
-- `update_all()` — [**Class Method**](#class-method)
-- `_update_animation()` — [**Private Method**](#private-method)
-- `_handle_edge()` — [**Private Method**](#private-method)
-- `_update_invaders()` — [**Private Method**](#private-method)
+- `currentSpeed()` — [**Class Method**](#class-method)
+- `updateAll()` — [**Class Method**](#class-method)
+- `_updateAnimation()` — [**Private Method**](#private-method)
+- `_handleEdge()` — [**Private Method**](#private-method)
+- `_updateInvaders()` — [**Private Method**](#private-method)
 
 ---
 

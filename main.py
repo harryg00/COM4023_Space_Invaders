@@ -76,7 +76,7 @@ while running:
 
     # update objects
     defender.update(screen)
-    Invader.update_all(screen)
+    Invader.updateAll(screen)
     bullet.Bullet.updateAll(screen)
     for b in barrier.Barrier.barriers:
         b.update(screen)

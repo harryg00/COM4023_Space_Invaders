@@ -103,7 +103,7 @@ INVADER_COLOR = (255, 255, 255)
 INVADER_SHOOT_CHANCE = 0.0005
 
 
-def make_invader_sprite(bitmap: list[str]) -> pygame.Surface:
+def makeInvaderSprite(bitmap: list[str]) -> pygame.Surface:
     """Build a transparent/alpha Pygame surface from a pixel bitmap."""
     image = pygame.Surface(
         (len(bitmap[0]) * INVADER_PIXEL_SIZE, len(bitmap) * INVADER_PIXEL_SIZE),
@@ -147,7 +147,7 @@ class Invader:
         variant = min((row + 1) // 2, len(INVADER_BITMAPS) - 1)
         if variant not in self.sprites:
             self.sprites[variant] = tuple(
-                make_invader_sprite(bitmap) for bitmap in INVADER_BITMAPS[variant]
+                makeInvaderSprite(bitmap) for bitmap in INVADER_BITMAPS[variant]
             )
         self.images = self.sprites[variant]
         self.image = self.images[0]
@@ -165,7 +165,7 @@ class Invader:
         self.float_x = float(self.rect.x)
 
     @classmethod
-    def current_speed(cls) -> float:
+    def currentSpeed(cls) -> float:
         """Return the speed that is scaled by the number of alive/dead invaders."""
         remaining = len(cls.invaders)
         if remaining <= 0 or cls.total_num_invaders <= 0:
@@ -179,14 +179,14 @@ class Invader:
         return cls.speed * multiplier
 
     @classmethod
-    def update_all(cls, screen: pygame.Surface) -> None:
+    def updateAll(cls, screen: pygame.Surface) -> None:
         """Updates all invaders by changing the animation state, moving and draw all of them."""
-        cls._update_animation()
-        cls._handle_edge()
-        cls._update_invaders(screen)
+        cls._updateAnimation()
+        cls._handleEdge()
+        cls._updateInvaders(screen)
 
     @classmethod
-    def _update_animation(cls) -> None:
+    def _updateAnimation(cls) -> None:
         """Advance the animation frame when its time elapses."""
         now = pygame.time.get_ticks()
         if now - cls.last_animation_update >= cls.ANIMATION_INTERVAL_MS:
@@ -194,7 +194,7 @@ class Invader:
             cls.last_animation_update = now
 
     @classmethod
-    def _handle_edge(cls) -> None:
+    def _handleEdge(cls) -> None:
         """Reverse and drop the formation when it reaches a screen edge."""
         if not cls.invaders:
             return
@@ -211,9 +211,9 @@ class Invader:
                 invader.rect.y += cls.DROP_DISTANCE
 
     @classmethod
-    def _update_invaders(cls, screen: pygame.Surface) -> None:
+    def _updateInvaders(cls, screen: pygame.Surface) -> None:
         """Move, shoot, animate, and draw each remaining invader."""
-        step = cls.current_speed() * cls.direction
+        step = cls.currentSpeed() * cls.direction
         for invader in cls.invaders:
             invader.float_x += step
             invader.rect.x = round(invader.float_x)

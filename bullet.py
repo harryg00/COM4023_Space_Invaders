@@ -24,7 +24,7 @@ class Bullet:
     DISPLAY_X = None
 
     @classmethod
-    def has_defender_bullet(cls):
+    def hasDefenderBullet(cls):
         return any(bullet.direction == -1 for bullet in cls.bullets)
 
     def __init__(self, direction, centerx, y):
@@ -33,9 +33,9 @@ class Bullet:
         self.rect = pygame.Rect(0, 0, 5, 5)
         self.rect.center = (centerx, y)
 
-        self.play_shoot_sound()
+        self.playShootSound()
 
-    def play_shoot_sound(self):
+    def playShootSound(self):
         pan = max(0.0, min(1.0, self.rect.centerx / Bullet.DISPLAY_X))
         left_volume = math.cos(pan * math.pi / 2)
         right_volume = math.sin(pan * math.pi / 2)

@@ -6,8 +6,6 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 
 
 class Defender:
-    global P_score
-
     def __init__(self, dis_x, dis_y, speed, Lives):
         self.lives = Lives
         self.score = 0
@@ -35,7 +33,7 @@ class Defender:
 
     def shoot(self):
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE] and not Bullet.has_defender_bullet():
+        if keys[pygame.K_SPACE] and not Bullet.hasDefenderBullet():
             Bullet(-1, self.rect.centerx, self.rect.top)
 
     def hit(self):
