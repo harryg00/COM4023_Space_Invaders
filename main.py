@@ -1,4 +1,6 @@
 # ---Imports--------------------------------------------------------------------
+import datetime
+
 import pygame
 import random
 import os
@@ -29,6 +31,7 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 game_over_text = None
 running = True
 game_state = "menu"
+start_time = datetime.datetime.now()
 
 # ---pygame setup------------------------------------------------------------------
 pygame.init()
@@ -80,11 +83,20 @@ while running:
     # event handler
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
+            # Add stat object to ./stats.json based on state of stats.py global variables
+            end_time = datetime.datetime.now()
+            barrier_health = (
+                sum(barrier.get_health() for barrier in barrier.Barrier.barriers) / len(barrier.Barrier.barriers)
+                if barrier.Barrier.barriers else 0
+            )
+
+            print(start_time, end_time, defender.getScore(), bullet.Bullet.getBulletCount(bullet.Bullet), Invader.total_num_invaders, barrier_health, defender.getLives())
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_q:
                 running = False
             if event.key == pygame.K_RETURN and game_state == "menu":
+                start_time = datetime.datetime.now()
                 game_state = "playing"
 
     if game_state == "menu":
