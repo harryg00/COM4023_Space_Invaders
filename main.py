@@ -64,6 +64,7 @@ for x in range(INVADER_ROW_COUNT):
 for b in range(NUMBER_OF_BARRIERS):
     barrier.Barrier(b * 200 + 170, DISPLAY_Y - 200, 6)
 
+
 # ---Functions-------------------------------------------------------------------
 def main_menu():
     screen.fill((0, 0, 0))
@@ -78,10 +79,12 @@ def main_menu():
     )
     screen.blit(instruction_text, instruction_rect)
 
+
 def check_game_over():
     if defender.getLives() <= 0:
         return True
     return False
+
 
 # ---main loop--------------------------------------------------------------------
 while running:
@@ -91,22 +94,27 @@ while running:
             # Add stat object to ./stats.json based on state of stats.py global variables
             end_time = datetime.datetime.now()
             barrier_health = (
-                sum(barrier.get_health() for barrier in barrier.Barrier.barriers) / len(barrier.Barrier.barriers)
-                if barrier.Barrier.barriers else 0
+                sum(barrier.get_health() for barrier in barrier.Barrier.barriers)
+                / len(barrier.Barrier.barriers)
+                if barrier.Barrier.barriers
+                else 0
             )
 
+            os.makedirs("stats.json", exist_ok=True)
             with open("./stats.json", "r") as file:
                 history = json.load(file)
 
-            history.append({
-                "start_time": start_time.isoformat(),
-                "end_time": end_time.isoformat(),
-                "score": defender.getScore(),
-                "bullets_shot": bullet.Bullet.getBulletCount(bullet.Bullet),
-                "invaders_remaining": Invader.total_num_invaders,
-                "barrier_health": barrier_health,
-                "lives_remaining": defender.getLives(),
-            })
+            history.append(
+                {
+                    "start_time": start_time.isoformat(),
+                    "end_time": end_time.isoformat(),
+                    "score": defender.getScore(),
+                    "bullets_shot": bullet.Bullet.getBulletCount(bullet.Bullet),
+                    "invaders_remaining": Invader.total_num_invaders,
+                    "barrier_health": barrier_health,
+                    "lives_remaining": defender.getLives(),
+                }
+            )
 
             with open("./stats.json", "w") as file:
                 json.dump(history, file)
