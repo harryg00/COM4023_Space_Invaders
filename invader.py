@@ -145,7 +145,7 @@ class Invader:
         Invader.invaders.append(self)
         Invader.total_num_invaders += 1
         variant = min((row + 1) // 2, len(INVADER_BITMAPS) - 1)
-        self.score = {0: 10, 1: 20, 2: 40}[variant]
+        self.score = {0: 10, 1: 20, 2: 40}[2 - variant]
         if variant not in self.sprites:
             self.sprites[variant] = tuple(
                 makeInvaderSprite(bitmap) for bitmap in INVADER_BITMAPS[variant]
