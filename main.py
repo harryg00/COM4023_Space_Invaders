@@ -97,22 +97,42 @@ def game_over():
     screen.fill((0, 0, 0))
 
     title_text = big_font.render("GAME OVER", True, (255, 255, 255))
-    title_rect = title_text.get_rect(center=(DISPLAY_X // 2, DISPLAY_Y // 2 - 50))
+    title_rect = title_text.get_rect(center=(DISPLAY_X // 2, 150))
     screen.blit(title_text, title_rect)
 
     score = font.render(f"Score: {stats['latest_score']}", True, (255, 255, 255))
-    instruction_rect = score.get_rect(center=(DISPLAY_X // 2, DISPLAY_Y // 2 + 50))
+    instruction_rect = score.get_rect(center=(DISPLAY_X // 2, 230))
     screen.blit(score, instruction_rect)
 
     highScore = font.render(
         f"highScore: {stats['highest_score']}", True, (255, 255, 255)
     )
-    instruction_rect = highScore.get_rect(center=(DISPLAY_X // 2, DISPLAY_Y // 2 + 100))
+    instruction_rect = highScore.get_rect(center=(DISPLAY_X // 2, 280))
     screen.blit(highScore, instruction_rect)
+
+    bullets_shot = font.render(
+        f"Bullets shot: {stats['latest_bullets_shot']}", True, (255, 255, 255)
+    )
+    instruction_rect = bullets_shot.get_rect(center=(DISPLAY_X // 2, 340))
+    screen.blit(bullets_shot, instruction_rect)
+
+    duration = font.render(
+        f"Game duration: {stats['latest_duration']}", True, (255, 255, 255)
+    )
+    instruction_rect = duration.get_rect(center=(DISPLAY_X // 2, 390))
+    screen.blit(duration, instruction_rect)
+
+    invaders = font.render(
+        f"Invaders remaining: {stats['latest_invaders_remaining']}",
+        True,
+        (255, 255, 255),
+    )
+    instruction_rect = invaders.get_rect(center=(DISPLAY_X // 2, 440))
+    screen.blit(invaders, instruction_rect)
 
     instruction_text = font.render("Press Enter to Re-Start", True, (255, 255, 255))
     instruction_rect = instruction_text.get_rect(
-        center=(DISPLAY_X // 2, DISPLAY_Y // 2)
+        center=(DISPLAY_X // 2, 550)
     )
     screen.blit(instruction_text, instruction_rect)
 
@@ -166,11 +186,26 @@ def get_stats():
         // 60
     )
     latest_score = history[-1]["score"] if history else 0
+    latest_game = history[-1] if history else {}
+    latest_duration = "0:00"
+    if latest_game:
+        duration_seconds = int(
+            (
+                datetime.datetime.fromisoformat(latest_game["end_time"])
+                - datetime.datetime.fromisoformat(latest_game["start_time"])
+            ).total_seconds()
+        )
+        minutes, seconds = divmod(max(duration_seconds, 0), 60)
+        latest_duration = f"{minutes}:{seconds:02d}"
+
     return {
         "highest_score": highest_score,
         "total_bullets": total_bullets,
         "total_play_time": total_play_time,
         "latest_score": latest_score,
+        "latest_bullets_shot": latest_game.get("bullets_shot", 0),
+        "latest_invaders_remaining": latest_game.get("invaders_remaining", 0),
+        "latest_duration": latest_duration,
     }
 
 
