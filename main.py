@@ -61,6 +61,11 @@ for b in range(NUMBER_OF_BARRIERS):
 
 # ---Functions-------------------------------------------------------------------
 
+def check_game_over():
+    if defender.getLives() <= 0:
+        return True
+    return False
+
 # ---main loop--------------------------------------------------------------------
 while running:
     # event handler
@@ -83,8 +88,10 @@ while running:
     stats.update(screen, defender)
 
     # game over
-    if game_over_text:
-        pass
+    if check_game_over():
+        pass  
+    # game over screen
+    
 
     pygame.display.flip()  # load display
 
