@@ -9,7 +9,7 @@ blue = (0, 0, 128)
 
 # font
 global font, scoretxt, livestxt
-font = pygame.font.Font(None, 80)
+font = pygame.font.Font("assests/ATROX.TTF", 80)
 
 
 # write text function
@@ -33,5 +33,5 @@ def update(screen, defender):
     # lives updates
     livestxt = "Lives: " + str(defender.getLives())
     # lives
-    write(livestxt, green, 780, 40, screen)
+    write(livestxt, green, 770, 40, screen)
     # write(livestxt, green, white, 700, 100, screen )q
