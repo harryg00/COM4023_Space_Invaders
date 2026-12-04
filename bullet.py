@@ -17,11 +17,11 @@ INVADER_DEATH_SOUND.set_volume(0.40)
 PLAYER_DEATH_SOUND = pygame.mixer.Sound(ASSETS + "/sounds/playerDeath.wav")
 PLAYER_DEATH_SOUND.set_volume(0.50)
 
-
 class Bullet:
     bullets = []
     defender = None
     DISPLAY_X = None
+    bullet_count = 0
 
     @classmethod
     def hasDefenderBullet(cls):
@@ -29,6 +29,7 @@ class Bullet:
 
     def __init__(self, direction, centerx, y):
         Bullet.bullets.append(self)
+        Bullet.bullet_count += 1
         self.direction = direction
         self.rect = pygame.Rect(0, 0, 5, 5)
         self.rect.center = (centerx, y)
@@ -74,3 +75,6 @@ class Bullet:
                     break
 
             pygame.draw.rect(screen, BULLET_COLOR, bullet.rect)
+
+    def getBulletCount(cls):
+        return cls.bullet_count

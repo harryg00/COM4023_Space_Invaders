@@ -1,4 +1,6 @@
 # ---Imports--------------------------------------------------------------------
+import datetime
+import json
 import pygame
 import random
 import os
@@ -23,10 +25,13 @@ NUMBER_OF_BARRIERS = 4
 
 # non changable
 DISPLAY_X, DISPLAY_Y = 1000, 750
+pygame.display.set_caption("Space Invaders")
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 
 game_over_text = None
 running = True
+game_state = "menu"
+start_time = datetime.datetime.now()
 
 # ---pygame setup------------------------------------------------------------------
 pygame.init()
@@ -60,6 +65,18 @@ for b in range(NUMBER_OF_BARRIERS):
     barrier.Barrier(b * 200 + 170, DISPLAY_Y - 200, 6)
 
 # ---Functions-------------------------------------------------------------------
+def main_menu():
+    screen.fill((0, 0, 0))
+
+    title_text = big_font.render("Space Invaders", True, (255, 255, 255))
+    title_rect = title_text.get_rect(center=(DISPLAY_X // 2, DISPLAY_Y // 2 - 50))
+    screen.blit(title_text, title_rect)
+
+    instruction_text = font.render("Press Enter to Start", True, (255, 255, 255))
+    instruction_rect = instruction_text.get_rect(
+        center=(DISPLAY_X // 2, DISPLAY_Y // 2 + 50)
+    )
+    screen.blit(instruction_text, instruction_rect)
 
 def check_game_over():
     if defender.getLives() <= 0:
@@ -71,27 +88,55 @@ while running:
     # event handler
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
+            # Add stat object to ./stats.json based on state of stats.py global variables
+            end_time = datetime.datetime.now()
+            barrier_health = (
+                sum(barrier.get_health() for barrier in barrier.Barrier.barriers) / len(barrier.Barrier.barriers)
+                if barrier.Barrier.barriers else 0
+            )
+
+            with open("./stats.json", "r") as file:
+                history = json.load(file)
+
+            history.append({
+                "start_time": start_time.isoformat(),
+                "end_time": end_time.isoformat(),
+                "score": defender.getScore(),
+                "bullets_shot": bullet.Bullet.getBulletCount(bullet.Bullet),
+                "invaders_remaining": Invader.total_num_invaders,
+                "barrier_health": barrier_health,
+                "lives_remaining": defender.getLives(),
+            })
+
+            with open("./stats.json", "w") as file:
+                json.dump(history, file)
+
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_q:
                 running = False
+            if event.key == pygame.K_RETURN and game_state == "menu":
+                start_time = datetime.datetime.now()
+                game_state = "playing"
 
-    # draw background
-    screen.blit(bg, (0, 0))
+    if game_state == "menu":
+        main_menu()
 
-    # update objects
-    defender.update(screen)
-    Invader.updateAll(screen)
-    bullet.Bullet.updateAll(screen)
-    for b in barrier.Barrier.barriers:
-        b.update(screen)
-    stats.update(screen, defender)
+    elif game_state == "playing":
+        # draw background
+        screen.blit(bg, (0, 0))
 
-    # game over
-    if check_game_over():
-        pass  
-    # game over screen
-    
+        # update objects
+        defender.update(screen)
+        Invader.updateAll(screen)
+        bullet.Bullet.updateAll(screen)
+        for b in barrier.Barrier.barriers:
+            b.update(screen)
+        stats.update(screen, defender)
+
+        # game over
+        if check_game_over():
+            pass
 
     pygame.display.flip()  # load display
 
