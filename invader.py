@@ -222,3 +222,11 @@ class Invader:
                 bullet.Bullet(1, invader.rect.centerx, invader.rect.centery)
             invader.image = invader.images[cls.animation_frame]
             screen.blit(invader.image, invader.rect)
+
+    @classmethod
+    def bellowBarriers(cls):
+        """Check if any invader has moved below the barrier line."""
+        for invader in cls.invaders:
+            if invader.rect.bottom >= cls.DISPLAY_Y - 200:
+                return True
+        return False
