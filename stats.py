@@ -1,3 +1,5 @@
+import os
+
 import pygame
 
 pygame.init()
@@ -9,7 +11,8 @@ blue = (0, 0, 128)
 
 # font
 global font, scoretxt, livestxt
-font = pygame.font.Font("assests/ATROX.TTF", 80)
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
+font = pygame.font.Font(os.path.join(ASSETS, "ATROX.TTF"), 80)
 
 
 # write text function

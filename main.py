@@ -46,8 +46,9 @@ pygame.mixer.music.play(loops=-1)
 
 screen = pygame.display.set_mode((DISPLAY_X, DISPLAY_Y))
 clock = pygame.time.Clock()
-font = pygame.font.Font(None, 36)
-big_font = pygame.font.Font(None, 80)
+FONT_PATH = os.path.join(ASSETS, "ATROX.TTF")
+font = pygame.font.Font(FONT_PATH, 36)
+big_font = pygame.font.Font(FONT_PATH, 80)
 
 # ---Background-----------------------------------------------------------------
 bg = pygame.image.load(ASSETS + "/images/space.png")
