@@ -23,10 +23,12 @@ NUMBER_OF_BARRIERS = 4
 
 # non changable
 DISPLAY_X, DISPLAY_Y = 1000, 750
+pygame.display.set_caption("Space Invaders")
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 
 game_over_text = None
 running = True
+game_state = "menu"
 
 # ---pygame setup------------------------------------------------------------------
 pygame.init()
@@ -60,6 +62,18 @@ for b in range(NUMBER_OF_BARRIERS):
     barrier.Barrier(b * 200 + 170, DISPLAY_Y - 200, 6)
 
 # ---Functions-------------------------------------------------------------------
+def main_menu():
+    screen.fill((0, 0, 0))
+
+    title_text = big_font.render("Space Invaders", True, (255, 255, 255))
+    title_rect = title_text.get_rect(center=(DISPLAY_X // 2, DISPLAY_Y // 2 - 50))
+    screen.blit(title_text, title_rect)
+
+    instruction_text = font.render("Press Enter to Start", True, (255, 255, 255))
+    instruction_rect = instruction_text.get_rect(
+        center=(DISPLAY_X // 2, DISPLAY_Y // 2 + 50)
+    )
+    screen.blit(instruction_text, instruction_rect)
 
 # ---main loop--------------------------------------------------------------------
 while running:
@@ -70,21 +84,27 @@ while running:
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_q:
                 running = False
+            if event.key == pygame.K_RETURN and game_state == "menu":
+                game_state = "playing"
 
-    # draw background
-    screen.blit(bg, (0, 0))
+    if game_state == "menu":
+        main_menu()
 
-    # update objects
-    defender.update(screen)
-    Invader.updateAll(screen)
-    bullet.Bullet.updateAll(screen)
-    for b in barrier.Barrier.barriers:
-        b.update(screen)
-    stats.update(screen, defender)
+    elif game_state == "playing":
+        # draw background
+        screen.blit(bg, (0, 0))
 
-    # game over
-    if game_over_text:
-        pass
+        # update objects
+        defender.update(screen)
+        Invader.updateAll(screen)
+        bullet.Bullet.updateAll(screen)
+        for b in barrier.Barrier.barriers:
+            b.update(screen)
+        stats.update(screen, defender)
+
+        # game over
+        if game_over_text:
+            pass
 
     pygame.display.flip()  # load display
 
