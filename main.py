@@ -1,6 +1,6 @@
 # ---Imports--------------------------------------------------------------------
 import datetime
-
+import json
 import pygame
 import random
 import os
@@ -90,7 +90,22 @@ while running:
                 if barrier.Barrier.barriers else 0
             )
 
-            print(start_time, end_time, defender.getScore(), bullet.Bullet.getBulletCount(bullet.Bullet), Invader.total_num_invaders, barrier_health, defender.getLives())
+            with open("./stats.json", "r") as file:
+                history = json.load(file)
+
+            history.append({
+                "start_time": start_time.isoformat(),
+                "end_time": end_time.isoformat(),
+                "score": defender.getScore(),
+                "bullets_shot": bullet.Bullet.getBulletCount(bullet.Bullet),
+                "invaders_remaining": Invader.total_num_invaders,
+                "barrier_health": barrier_health,
+                "lives_remaining": defender.getLives(),
+            })
+
+            with open("./stats.json", "w") as file:
+                json.dump(history, file)
+
             running = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_q:
