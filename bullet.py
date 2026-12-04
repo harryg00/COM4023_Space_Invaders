@@ -64,7 +64,7 @@ class Bullet:
                         Bullet.bullets.remove(bullet)
                         invader.Invader.invaders.remove(i)
                         INVADER_DEATH_SOUND.play()
-                        cls.defender.addScore(10)
+                        cls.defender.addScore(i.score)
                         break
             else:
                 if bullet.rect.colliderect(cls.defender.rect):
