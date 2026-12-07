@@ -21,6 +21,18 @@ python -m pytest -v tests
 
 The test suite also runs in GitHub Actions on pushes and pull requests.
 
+## Playing
+
+- Press **Enter** to start a game or restart after game over.
+- Move with **Left/Right Arrow** or **A/D**.
+- Hold **Space** to fire. Only one player bullet can be on screen at a time.
+- Press **Q** to quit.
+
+Destroy the invaders before they descend to the barrier line. The formation
+moves side to side, fires back, and speeds up as invaders are destroyed. Shots
+from either side damage the four barriers. The game ends when the invaders reach
+the barrier line or the player runs out of lives.
+
 ## Resources
 
 ### Assets
