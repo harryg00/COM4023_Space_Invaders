@@ -76,6 +76,7 @@ the barrier line or the player runs out of lives.
 - `update()`
 - `destroy_radius()`
 - `check_collision()`
+- `get_health()`
 
 ### `Bullet`
 
@@ -83,6 +84,7 @@ the barrier line or the player runs out of lives.
 - `hasDefenderBullet()` — [**Class Method**](#class-method)
 - `playShootSound()`
 - `updateAll()` — [**Class Method**](#class-method)
+- `getBulletCount()`
 
 ### `Defender`
 
@@ -90,6 +92,11 @@ the barrier line or the player runs out of lives.
 - `update()`
 - `move()`
 - `shoot()`
+- `hit()`
+- `getLives()`
+- `removeLife()`
+- `addScore()`
+- `getScore()`
 
 ### `Invader`
 
@@ -99,6 +106,7 @@ the barrier line or the player runs out of lives.
 - `_updateAnimation()` — [**Private Method**](#private-method)
 - `_handleEdge()` — [**Private Method**](#private-method)
 - `_updateInvaders()` — [**Private Method**](#private-method)
+- `bellowBarriers()` — [**Class Method**](#class-method)
 
 ---
 
