@@ -28,9 +28,9 @@ class InvaderUpdateTests(unittest.TestCase):
             patch("pygame.time.get_ticks", side_effect=(0, 250)),
             patch("invader.random.random", return_value=1),
         ):
-            Invader.update_all(self.screen)
+            Invader.updateAll(self.screen)
             first_pose = invader.image
-            Invader.update_all(self.screen)
+            Invader.updateAll(self.screen)
 
         self.assertIsNot(invader.image, first_pose)
 
@@ -45,7 +45,7 @@ class InvaderUpdateTests(unittest.TestCase):
             patch("pygame.time.get_ticks", return_value=0),
             patch("invader.random.random", return_value=1),
         ):
-            Invader.update_all(self.screen)
+            Invader.updateAll(self.screen)
 
         self.assertEqual(Invader.direction, -1)
         self.assertEqual(invader.rect.y, original_y + Invader.DROP_DISTANCE)

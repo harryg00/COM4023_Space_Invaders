@@ -66,3 +66,9 @@ class Barrier:
                         BARRIER_HIT_SOUND.play()
                         return True
         return False
+    
+    def get_health(self):
+        current_health = sum(sum(row) for row in self.grid)
+        max_health = 48
+
+        return (current_health / max_health) * 100

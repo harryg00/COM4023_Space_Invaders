@@ -5,7 +5,7 @@ import invader
 import os
 
 BULLET_COLOR = (255, 255, 0)
-SPEED = 5
+SPEED = 6
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 SHOOT_VOLUME = 0.30
 
@@ -20,20 +20,22 @@ class Bullet:
     bullets = []
     defender = None
     DISPLAY_X = None
+    bullet_count = 0
 
     @classmethod
-    def has_defender_bullet(cls):
+    def hasDefenderBullet(cls):
         return any(bullet.direction == -1 for bullet in cls.bullets)
 
     def __init__(self, direction, centerx, y):
         Bullet.bullets.append(self)
+        Bullet.bullet_count += 1
         self.direction = direction
         self.rect = pygame.Rect(0, 0, 5, 5)
         self.rect.center = (centerx, y)
 
-        self.play_shoot_sound()
+        self.playShootSound()
 
-    def play_shoot_sound(self):
+    def playShootSound(self):
         pan = max(0.0, min(1.0, self.rect.centerx / Bullet.DISPLAY_X))
         left_volume = math.cos(pan * math.pi / 2)
         right_volume = math.sin(pan * math.pi / 2)
@@ -61,11 +63,16 @@ class Bullet:
                         Bullet.bullets.remove(bullet)
                         invader.Invader.invaders.remove(i)
                         INVADER_DEATH_SOUND.play()
+                        cls.defender.addScore(i.score)
                         break
             else:
                 if bullet.rect.colliderect(cls.defender.rect):
                     Bullet.bullets.remove(bullet)
                     PLAYER_DEATH_SOUND.play()
+                    cls.defender.hit()
                     break
 
             pygame.draw.rect(screen, BULLET_COLOR, bullet.rect)
+
+    def getBulletCount(cls):
+        return cls.bullet_count

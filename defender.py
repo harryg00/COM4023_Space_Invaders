@@ -4,15 +4,18 @@ from bullet import Bullet
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assests")
 
+
 class Defender:
-    def __init__(self, dis_x, dis_y, speed, lives):
-        pass
-        self.lives = lives
+    def __init__(self, dis_x, dis_y, speed, Lives):
+        self.lives = Lives
+        self.score = 0
         self.speed = speed
         img = pygame.image.load(ASSETS + "/images/defender.png").convert_alpha()
         self.image = pygame.transform.scale(img, (100, 60))
         self.rect = self.image.get_rect()
         self.rect.center = (dis_x // 2, dis_y - 10)
+        self.Dis_x = dis_x
+        self.Dis_y = dis_y
 
     def update(self, screen):
         self.move(screen)
@@ -30,5 +33,27 @@ class Defender:
 
     def shoot(self):
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE] and not Bullet.has_defender_bullet():
+        if keys[pygame.K_SPACE] and not Bullet.hasDefenderBullet():
             Bullet(-1, self.rect.centerx, self.rect.top)
+
+    def hit(self):
+        self.removeLife()
+
+        if self.getLives() <= 0:
+            # game oevr
+            pass
+
+        # reset player to centre
+        self.rect.center = (self.Dis_x // 2, self.Dis_y - 10)
+
+    def getLives(self):
+        return self.lives
+
+    def removeLife(self):
+        self.lives -= 1
+
+    def addScore(self, score):
+        self.score += score
+
+    def getScore(self):
+        return self.score
