@@ -144,7 +144,7 @@ class Invader:
         """Create an invader positioned in the formation's given row and column."""
         Invader.invaders.append(self)
         Invader.total_num_invaders += 1
-        variant = min((row + 1) // 2, len(INVADER_BITMAPS) - 1)
+        variant = (row + 1) // 2  # rounds down so 1//2=0 2//2=1 3//2=1 4//2=2 5//2=2
         self.score = {0: 10, 1: 20, 2: 40}[2 - variant]
         if variant not in self.sprites:
             self.sprites[variant] = tuple(
@@ -174,7 +174,7 @@ class Invader:
 
         kills = cls.total_num_invaders - remaining
         progress = kills / max(cls.total_num_invaders - 1, 1)
-        progress = min(max(progress, 0.0), 1.0)
+        progress = min(max(progress, 0.0), 1.0)  # value between 0 - 1 inclusive
 
         multiplier = 1 + (cls.MAX_SPEED_MULTIPLIER - 1) * progress**cls.SPEED_CURVE
         return cls.speed * multiplier
