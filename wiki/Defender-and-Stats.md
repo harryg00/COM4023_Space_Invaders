@@ -2,167 +2,139 @@
 
 > **Author:** Oscar Pocock
 
-The **Defender** is the player-controlled ship at the bottom of the screen. **Stats** is the heads-up display (HUD) that shows the player's current score and remaining lives while the game runs.
+The **Defender** is the player-controlled ship at the bottom of the screen. The **Stats** module draws the heads-up display (HUD), showing the player's score and remaining lives.
 
----
+## Defender
 
-## Logic
+### Responsibilities
 
-### Defender (`defender.py`)
+The `Defender` class in `defender.py` owns the player's movement, shooting, lives, and score.
 
-| Member | Purpose |
+| Method | What it does |
 | --- | --- |
-| `__init__(dis_x, dis_y, speed, Lives)` | Loads and scales the sprite, sets starting lives, score 0, speed, and centres the ship at the bottom of the display. |
-| `update(screen)` | Called once per frame. Runs `move`, then `shoot`, then draws the sprite. |
-| `move(screen)` | Reads the keyboard. **Left arrow / A** moves left, **Right arrow / D** moves right by `speed` pixels. The rect is then clamped to the screen so the ship can never leave it. |
-| `shoot()` | If **Space** is held and no defender bullet currently exists, spawns a `Bullet` (direction `-1`, i.e. upwards) at the top centre of the ship. |
-| `hit()` | Called by `Bullet.updateAll` when an invader bullet hits the ship. Removes one life and resets the ship to the starting centre position. |
-| `getLives()` / `removeLife()` | Read / decrement the lives counter. |
-| `getScore()` / `addScore(n)` | Read / increase the score. `addScore` is called by `Bullet.updateAll` with the value of each invader destroyed. |
+| `__init__(dis_x, dis_y, speed, Lives)` | Loads and scales the ship sprite, stores the starting lives and speed, sets the score to zero, and positions the ship at the bottom centre of the display. |
+| `update(screen)` | Runs movement and shooting, then draws the ship. Call once per frame. |
+| `move(screen)` | Reads the keyboard and moves the ship. Left arrow / **A** moves left; right arrow / **D** moves right. The ship is clamped to the screen edges. |
+| `shoot()` | Fires a `Bullet` upwards from the top centre of the ship when **Space** is held and no defender bullet is already active. |
+| `hit()` | Removes one life and returns the ship to its starting position after a hit. |
+| `getLives()` / `removeLife()` | Read the remaining lives / decrement the lives counter. |
+| `getScore()` / `addScore(n)` | Read the score / add points for a destroyed invader. |
 
-**Key rules**
+### Controls and gameplay rules
 
-- Only **one** defender bullet may be on screen at a time (`Bullet.hasDefenderBullet()`), which matches the original arcade game and stops bullet spamming. Invader bullets do not block shooting.
-- Holding left and right together cancels out.
-- `main.py` checks `defender.getLives() <= 0` each frame to trigger the game-over screen. (The `hit()` method has a placeholder comment for this but the check lives in `main.py`.)
+- Move with **← / →** or **A / D**; hold **Space** to fire.
+- The ship cannot move beyond the screen edges. Pressing left and right together cancels out.
+- Only one defender bullet may be active at a time (`Bullet.hasDefenderBullet()`). Invader bullets do not prevent the player from firing.
+- When the defender is hit, it loses a life and respawns at the centre. `main.py` checks whether lives have reached zero and handles game over.
 
-### Stats (`stats.py`)
+### Position and appearance
 
-- `write(txt, colour, X, Y, screen)` renders `txt` with the game font and blits it so that its **middle-left** edge sits at `(X, Y)`.
-- `update(screen, defender)` builds two strings and draws them in green:
-  - `"score: <defender.getScore()>"` at `(10, 40)` (top left)
-  - `"Lives: <defender.getLives()>"` at `(770, 40)` (top right)
-- It only *reads* from the defender, so the HUD can never change game state.
+- **Sprite:** `assests/images/defender.png`, scaled to **100 × 60 px**.
+- **Starting position:** horizontally centred, 10 px from the bottom edge: `rect.center = (dis_x // 2, dis_y - 10)`.
+- **Speed and lives:** passed into the class from `main.py` (`PLAYER_SPEED` and `START_LIVES`) so they can be tuned in one place.
 
-> Note: the end-of-game statistics (high score, play time, bullets shot, etc.) are saved to / read from `stats.json` by `save_stats()` / `get_stats()` in `main.py`. They use the defender's `getScore()` and `getLives()` but are separate from the in-game HUD in `stats.py`.
+## Stats HUD
 
-### Data flow
+### Displayed values
 
-```
-keyboard ──► Defender.move / shoot ──► Bullet
-                                         │ (hits invader)
-                          Defender.addScore ◄┘
-Bullet (invader's) ──► Defender.hit ──► removeLife
+The HUD is implemented in `stats.py`. It reads values from the defender and draws them in green using the game's retro font; it does not change game state.
+
+| Display | Text | Position |
+| --- | --- | --- |
+| Score | `score: <current score>` | `(10, 40)` — top left |
+| Lives | `Lives: <remaining lives>` | `(770, 40)` — top right |
+
+The `write(txt, colour, X, Y, screen)` helper renders text and places its middle-left edge at `(X, Y)`. The HUD uses `assests/ATROX.TTF` at size 80.
+
+> **Persistent end-of-game statistics:** High score, play time, bullets shot, and related values are saved to and read from `stats.json` by `save_stats()` and `get_stats()` in `main.py`.
+
+## Data flow
+
+```text
+Keyboard ──► Defender.move / Defender.shoot ──► Bullet
+                                                   │ hits invader
+                                Defender.addScore ◄┘
+Invader bullet ──► Defender.hit ──► removeLife
 Defender.getScore / getLives ──► stats.update ──► screen
 ```
 
----
+## Development notes
 
-## Design
+1. The `Defender` class and sprite loading were added, followed by left/right movement.
+2. Screen clamping (`rect.clamp_ip(screen.get_rect())`) prevents the ship moving off-screen.
+3. Shooting was added with `Bullet` objects and limited to one active player bullet.
+4. Lives and score methods let bullet collision handling update the defender.
+5. **A / D** controls were added alongside the arrow keys.
+6. The HUD was added in `stats.py` and unified on the game's font.
+7. The stats and death screens in PR #56 use the final score and lives, alongside persistent data in `stats.json`.
+8. Unit tests cover both modules (`tests/test_defender.py` and `tests/test_stats.py`) and run through GitHub Actions.
 
-- **Sprite:** `assests/images/defender.png`, scaled to **100 × 60** px.
-- **Start position:** horizontally centred, 10 px from the bottom edge (`rect.center = (dis_x // 2, dis_y - 10)`).
-- **Controls:** arrow keys *and* WASD (A/D) for movement so either hand layout works; Space to fire.
-- **Speed and lives** are not hard coded in the class. They are passed in from constants in `main.py` (`PLAYER_SPEED`, `START_LIVES`), so difficulty can be tuned in one place.
-- **HUD:** uses the same retro font as the rest of the game (`assests/ATROX.TTF`, size 80) in green on the space background. Score sits top-left, lives top-right, both vertically centred on y = 40 so they line up. Because `write` anchors on the text's *middle-left*, the text grows rightwards from a fixed point and does not jump around as digits change.
-- **Respawn:** after being hit the ship is returned to the centre, giving the player a clear, predictable restart position.
+### Known limitations
 
----
+- `Defender.hit()` contains an empty `if lives <= 0: pass` placeholder. Game-over handling currently lives in `main.py`.
+- Defender input is read directly through `pygame.key.get_pressed()`, so tests need to patch keyboard input.
+- `stats.py` calls `pygame.init()` and loads its font at import time.
 
-## Development
+## Testing
 
-1. **Defender class** created with movement (left/right) and the sprite loaded from `assests/`.
-2. **Screen clamping** added with `rect.clamp_ip(screen.get_rect())` after the ship was able to move off screen.
-3. **Shooting** added by creating `Bullet` objects, later limited to one defender bullet at a time via `Bullet.hasDefenderBullet()`.
-4. **Lives and score** added (`hit`, `removeLife`, `addScore`, getters) so the `Bullet` class could report collisions to the defender.
-5. **WASD support** added alongside the arrow keys.
-6. **Stats HUD** written in `stats.py`, initially using separate fonts, then unified to a single game font (`all use same font`).
-7. **Stats screen / death screen** (PR #56, `main.py`) extended to use the defender's final score and lives, and `stats.json` for the persistent statistics.
-8. **Unit tests** written for both modules (`tests/test_defender.py`, `tests/test_stats.py`) and run automatically by GitHub Actions.
+Tests use `unittest` test cases run through `pytest`. Set `SDL_VIDEODRIVER=dummy` and `SDL_AUDIODRIVER=dummy` to run pygame headlessly, including in GitHub Actions.
 
-**Known limitations / future work**
+### Defender tests
 
-- `Defender.hit()` still contains an empty `if lives <= 0: pass` block. Game over is handled in `main.py` instead, so this could be removed or tidied.
-- Defender input is read directly with `pygame.key.get_pressed()`. This is simple, but means tests have to patch it.
-- `stats.py` calls `pygame.init()` and loads the font at import time.
-
----
-
-## Relevant files
-
-| File | Description |
+| Area | Coverage |
 | --- | --- |
-| [`defender.py`](../blob/main/defender.py) | `Defender` class. |
-| [`stats.py`](../blob/main/stats.py) | In-game HUD (`write`, `update`). |
-| [`bullet.py`](../blob/main/bullet.py) | Bullet behaviour. Calls `Defender.addScore` and `Defender.hit`. |
-| [`main.py`](../blob/main/main.py) | Creates the defender, calls `defender.update` and `stats.update` each frame, handles game over and `stats.json`. |
-| `assests/images/defender.png` | Defender sprite. |
-| `assests/ATROX.TTF` | Font used by the HUD. |
-| [`tests/test_defender.py`](../blob/main/tests/test_defender.py) | Defender unit tests. |
-| [`tests/test_stats.py`](../blob/main/tests/test_stats.py) | Stats HUD unit tests. |
-| [`.github/workflows/tests.yml`](../blob/main/.github/workflows/tests.yml) | CI that runs the tests. |
+| Initialization | Initial values, starting position, and sprite size. |
+| Movement | No input, arrow keys, **A / D**, simultaneous left/right input, and screen-edge clamping. |
+| Shooting | Space fires upward from the ship; no firing without Space; one player bullet at a time; firing resumes after removal; invader bullets do not block firing. |
+| Lives and score | Life decrement, hit and respawn, reaching zero lives, and accumulated score. |
+| Frame update | Movement, shooting, and drawing in one update. |
 
----
+### Stats tests
 
-## Testing plan
-
-Tests use `unittest` classes run through `pytest`. The environment variables `SDL_VIDEODRIVER=dummy` and `SDL_AUDIODRIVER=dummy` let pygame run headless, locally and in GitHub Actions. Keyboard input is simulated by patching `pygame.key.get_pressed`, and `stats.write` is patched where only the text/position needs checking.
-
-### `tests/test_defender.py`
-
-| Area | Test | Expected |
-| --- | --- | --- |
-| Init | `test_initial_state` | Lives = given value, score = 0, speed stored. |
-| Init | `test_starts_centred_at_bottom` | Centre is `(dis_x // 2, dis_y - 10)`. |
-| Init | `test_image_is_scaled` | Image is 100 × 60. |
-| Move | `test_no_keys_does_not_move` | x unchanged. |
-| Move | `test_left_arrow_moves_left` / `test_a_key_moves_left` | x decreases by `speed`. |
-| Move | `test_right_arrow_moves_right` / `test_d_key_moves_right` | x increases by `speed`. |
-| Move | `test_left_and_right_cancel_out` | x unchanged. |
-| Move | `test_clamped_at_left_edge` / `test_clamped_at_right_edge` | Ship stays inside the screen. |
-| Shoot | `test_space_fires_upward_bullet_from_top_centre` | One bullet, direction `-1`, at ship's top centre. |
-| Shoot | `test_no_space_does_not_fire` | No bullet. |
-| Shoot | `test_only_one_defender_bullet_at_a_time` | Second Space press adds no bullet. |
-| Shoot | `test_can_fire_again_after_bullet_removed` | Can fire after the bullet is gone. |
-| Shoot | `test_invader_bullet_does_not_block_shooting` | Invader bullet does not stop firing. |
-| Lives/score | `test_remove_life_decrements` | Lives − 1. |
-| Lives/score | `test_hit_removes_life_and_recentres` | Lives − 1 and ship returns to the start position. |
-| Lives/score | `test_lives_reach_zero_after_enough_hits` | Lives = 0 after N hits. |
-| Lives/score | `test_add_score_accumulates` | 10 + 30 = 40. |
-| Update | `test_update_moves_shoots_and_draws` | One frame moves, fires and draws the sprite. |
-
-### `tests/test_stats.py`
-
-| Area | Test | Expected |
-| --- | --- | --- |
-| `write` | `test_write_blits_text_with_midleft_at_position` | One blit, rect `midleft == (X, Y)`. |
-| `write` | `test_write_draws_visible_pixels` | Text actually draws pixels. |
-| `write` | `test_write_longer_text_is_wider` | Longer string gives a wider rect. |
-| `update` | `test_update_writes_score_and_lives` | Texts are `"score: 120"` and `"Lives: 2"`. |
-| `update` | `test_update_uses_green_and_expected_positions` | Green at (10, 40) and (770, 40). |
-| `update` | `test_update_passes_screen_through` | Same screen object is used for drawing. |
-| `update` | `test_update_reflects_zero_lives` | Shows `"Lives: 0"`. |
-| `update` | `test_update_renders_to_real_surface` | Real surface receives pixels. |
+| Area | Coverage |
+| --- | --- |
+| `write` | Text blitting and alignment, visible pixels, and width for longer text. |
+| `update` | Score and lives text, green colour and expected positions, screen forwarding, zero lives, and drawing to a real surface. |
 
 ### Manual checks
 
-- Run `python main.py` and check that the ship moves smoothly with arrows and A/D and stops at both edges.
-- Check that Space fires only one bullet at a time.
-- Check that being hit reduces the lives on the HUD and returns the ship to the centre.
-- Check that destroying an invader raises the on-screen score.
-
----
+- Run `python main.py`; check movement with arrow keys and **A / D**, including both screen edges.
+- Check that **Space** fires only one bullet at a time.
+- Check that a hit reduces the HUD life count and returns the ship to the centre.
+- Check that destroying an invader increases the displayed score.
 
 ## Test results
 
-Run with:
+Run the tests with:
 
 ```sh
 python -m pytest -v tests
 ```
 
-| File | Tests | Passed | Failed |
-| --- | --- | --- | --- |
-| `tests/test_defender.py` | 21 | 21 | 0 |
-| `tests/test_stats.py` | 8 | 8 | 0 |
+| Test file | Passed | Failed |
+| --- | ---: | ---: |
+| `tests/test_defender.py` | 21 | 0 |
+| `tests/test_stats.py` | 8 | 0 |
+| **Full suite (including `test_invader.py`)** | **31** | **0** |
 
-Full suite (including `test_invader.py`): **31 passed, 0 failed** in about 0.06 s.
+The recorded full-suite run completed in about 0.06 seconds. GitHub Actions also runs the tests on pushes and pull requests using Python 3.12 and headless SDL drivers.
 
-The tests also run on every push and pull request through GitHub Actions (Python 3.12, headless SDL drivers).
+### Testing notes
 
-**Issues found while testing**
+- The drawing tests use `Surface.get_bounding_rect()` because `pygame.surfarray` requires NumPy, which is not listed in `requirements.txt`.
+- `Bullet.DISPLAY_X` must be set before creating a bullet because it is used for stereo panning of the shooting sound. The defender tests set it in `setUp`.
+- **Manual test results:** _Fill in after running the manual checks above._
 
-- `pygame.surfarray` needs `numpy`, which is not in `requirements.txt`, so the drawing tests use `Surface.get_bounding_rect()` instead.
-- `Bullet.DISPLAY_X` must be set before a bullet is created (it is used for stereo panning of the shoot sound). The defender tests set it in `setUp`.
+## Related files
 
-**Manual test results:** _fill in after you have run through the manual checks above._
+| File | Purpose |
+| --- | --- |
+| [`defender.py`](../blob/main/defender.py) | `Defender` class. |
+| [`stats.py`](../blob/main/stats.py) | HUD helpers: `write` and `update`. |
+| [`bullet.py`](../blob/main/bullet.py) | Bullet behaviour and collision callbacks for score and hits. |
+| [`main.py`](../blob/main/main.py) | Creates and updates the defender and HUD; handles game over and persistent stats. |
+| `assests/images/defender.png` | Defender sprite. |
+| `assests/ATROX.TTF` | HUD font. |
+| [`tests/test_defender.py`](../blob/main/tests/test_defender.py) | Defender unit tests. |
+| [`tests/test_stats.py`](../blob/main/tests/test_stats.py) | HUD unit tests. |
+| [`.github/workflows/tests.yml`](../blob/main/.github/workflows/tests.yml) | Workflow that runs the tests. |
