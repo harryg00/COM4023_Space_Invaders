@@ -1,0 +1,28 @@
+name: Build macOS app
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependencies
+        run: python -m pip install pygame==2.6.1 pyinstaller
+      - name: Build one-file app
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name SpaceInvaders --add-data "assests:assests" main.py
+      - name: Package app bundle
+        run: ditto -c -k --sequesterRsrc --keepParent dist/SpaceInvaders.app dist/SpaceInvaders-mac.zip
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpaceInvaders-mac
+          path: dist/SpaceInvaders-mac.zip
+          if-no-files-found: error
